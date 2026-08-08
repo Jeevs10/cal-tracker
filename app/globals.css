@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+:root {
+  /* "Sprout" — warm storybook/pet-companion palette. Parchment, not stark white. */
+  --color-primary: #ea7c3c; /* warm orange accent — primary CTAs */
+  --color-primary-light: #f7ab7c;
+  --color-primary-foreground: #ffffff;
+
+  --color-forest: #3f7d51; /* forest green — growth, garden, level-ups */
+  --color-forest-foreground: #ffffff;
+
+  --color-honey: #d99a2b; /* honey amber — streaks, XP, badges/ribbons */
+  --color-honey-foreground: #4a2f0a;
+
+  --color-water: #4fa3d1; /* sky blue — hydration */
+  --color-water-foreground: #ffffff;
+
+  --color-accent: #3f7d51; /* alias of forest, used for exercise/success */
+  --color-accent-foreground: #ffffff;
+
+  --color-fun: #d9668c; /* berry pink — celebrations, unlocked badges */
+  --color-fun-foreground: #ffffff;
+
+  --color-destructive: #c4573f;
+  --color-destructive-foreground: #ffffff;
+
+  --color-background: #faf3e6; /* parchment */
+  --color-foreground: #4a3826;
+  --color-card: #fffcf5;
+  --color-card-foreground: #4a3826;
+  --color-muted: #f3e8d3;
+  --color-muted-foreground: #8a7458;
+  --color-border: #e8d5b3;
+  --color-ring: #ea7c3c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #241c14;
+    --color-foreground: #f3e8d3;
+    --color-card: #322718;
+    --color-card-foreground: #f3e8d3;
+    --color-muted: #3a2e1c;
+    --color-muted-foreground: #cbb896;
+    --color-border: #4d3d24;
+    --color-primary-light: #f7ab7c;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-light: var(--color-primary-light);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-forest: var(--color-forest);
+  --color-forest-foreground: var(--color-forest-foreground);
+  --color-honey: var(--color-honey);
+  --color-honey-foreground: var(--color-honey-foreground);
+  --color-water: var(--color-water);
+  --color-water-foreground: var(--color-water-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-fun: var(--color-fun);
+  --color-fun-foreground: var(--color-fun-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-foreground: var(--color-destructive-foreground);
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-border: var(--color-border);
+  --color-ring: var(--color-ring);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-bounce-in: bounce-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-flicker: flicker 1.6s ease-in-out infinite;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-breathe: breathe 3.2s ease-in-out infinite;
+  --animate-tail-wag: tail-wag 0.9s ease-in-out infinite;
+  --animate-arm-sway: arm-sway 2.6s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.85) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes bounce-in {
+  0% { opacity: 0; transform: scale(0.3) translateY(-40px); }
+  60% { opacity: 1; transform: scale(1.08) translateY(4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(6px, -14px) rotate(6deg); }
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.12) rotate(2deg); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.03); }
+}
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes arm-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  overscroll-behavior-y: contain;
+}
+
+* {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  /* "storybook panel" — warm parchment card, soft rounded, gentle shadow (no hard offset) */
+  .clay-card {
+    background: var(--color-card);
+    border: 2px solid var(--color-border);
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 0 rgba(74, 56, 38, 0.06), 0 8px 20px rgba(74, 56, 38, 0.06);
+  }
+
+  .clay-btn {
+    border-radius: 1.1rem;
+    border: 2px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 3px 0 rgba(74, 56, 38, 0.15);
+    transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 150ms ease;
+  }
+
+  .clay-btn:active {
+    transform: scale(0.95) translateY(2px);
+    box-shadow: none;
+  }
+
+  .clay-input {
+    border: 2px solid var(--color-border);
+    border-radius: 1.1rem;
+    background: var(--color-card);
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .clay-input:focus {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+}
