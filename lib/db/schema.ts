@@ -142,18 +142,21 @@ export const userAchievements = pgTable(
 );
 
 /**
- * Dev/testing-only queue for the local Claude Code listener backend
- * (scripts/estimate-listener.ts) — see ESTIMATION_BACKEND in .env.local.
- * Not used when ESTIMATION_BACKEND=api (the real Anthropic API path).
+ * Queue for the local Claude Code listener backend (scripts/estimate-listener.ts)
+ * — see ESTIMATION_BACKEND in .env.local. Not used when ESTIMATION_BACKEND=api
+ * (the real Anthropic API path). Holds two kinds of request: 'food' (photo +
+ * optional text) and 'exercise' (text-only activity description + user stats).
  */
 export const estimateRequests = pgTable(
   "estimate_requests",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: userId(),
-    imageBase64: text("image_base64").notNull(),
-    mediaType: text("media_type").notNull(),
-    userText: text("user_text"),
+    kind: text("kind").notNull().default("food"), // 'food' | 'exercise'
+    imageBase64: text("image_base64"), // food only
+    mediaType: text("media_type"), // food only
+    userText: text("user_text"), // food only — optional description
+    inputText: text("input_text"), // exercise only — JSON-encoded {activityType, durationMinutes, intensity, weightKg, heightCm, age, sex}
     status: text("status").notNull().default("pending"), // 'pending' | 'processing' | 'done' | 'error'
     result: jsonb("result"),
     error: text("error"),
@@ -176,6 +179,8 @@ export const userProfile = pgTable("user_profile", {
   sex: text("sex"), // 'male' | 'female'
   activityLevel: text("activity_level"), // 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
   goalType: text("goal_type"), // 'lose' | 'maintain' | 'gain'
+  /** The two quick-add water amounts (ml) shown on /water, e.g. [250, 500]. */
+  waterQuickAmounts: jsonb("water_quick_amounts").notNull().default([250, 500]),
   surveyCompletedAt: timestamp("survey_completed_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -19,6 +19,7 @@ import { writeFile, unlink, mkdtemp, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FOOD_ESTIMATE_SYSTEM_PROMPT, FOOD_ESTIMATE_JSON_SCHEMA } from "../lib/anthropic/foodEstimateSchema";
+import { EXERCISE_ESTIMATE_SYSTEM_PROMPT, EXERCISE_ESTIMATE_JSON_SCHEMA } from "../lib/anthropic/exerciseEstimateSchema";
 
 const POLL_INTERVAL_MS = 2000;
 const MODEL = process.env.LISTENER_MODEL || "sonnet"; // claude CLI alias: opus | sonnet | fable
@@ -32,9 +33,11 @@ const MEDIA_TYPE_EXT: Record<string, string> = {
 
 type ClaimedRequest = {
   id: string;
-  image_base64: string;
-  media_type: string;
+  kind: string;
+  image_base64: string | null;
+  media_type: string | null;
   user_text: string | null;
+  input_text: string | null;
 };
 
 const sql = postgres(process.env.DATABASE_URL!, { prepare: false });
@@ -50,7 +53,7 @@ async function claimNextRequest(): Promise<ClaimedRequest | null> {
       limit 1
       for update skip locked
     )
-    returning id, image_base64, media_type, user_text
+    returning id, kind, image_base64, media_type, user_text, input_text
   `;
   return rows[0] ?? null;
 }
@@ -62,42 +65,34 @@ function stripAnthropicApiKeyEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-function runClaude(imagePath: string, userText: string | null): Promise<Record<string, unknown>> {
-  const prompt = [
-    FOOD_ESTIMATE_SYSTEM_PROMPT,
-    "",
-    `Read the image at ${imagePath}.`,
-    userText ? `The user described it as: "${userText}".` : "(no description provided)",
-    "",
-    "Respond with a JSON object matching the given schema. Do not include any other text or commentary.",
-  ].join("\n");
-
+function runClaudeCli(
+  prompt: string,
+  jsonSchema: object,
+  tools: string[]
+): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
-    const child = spawn(
-      "claude",
-      [
-        "-p",
-        prompt,
-        "--output-format",
-        "json",
-        "--json-schema",
-        JSON.stringify(FOOD_ESTIMATE_JSON_SCHEMA),
-        "--tools",
-        "Read",
-        "--permission-mode",
-        "bypassPermissions",
-        "--no-session-persistence",
-        "--model",
-        MODEL,
-      ],
-      {
-        stdio: ["ignore", "pipe", "pipe"],
-        // Strip any API-key style credentials from .env.local before they reach the
-        // child — an ANTHROPIC_API_KEY (even a placeholder) silently overrides the
-        // claude.ai OAuth login and makes `claude` try to auth with it instead.
-        env: stripAnthropicApiKeyEnv(),
-      }
-    );
+    const args = [
+      "-p",
+      prompt,
+      "--output-format",
+      "json",
+      "--json-schema",
+      JSON.stringify(jsonSchema),
+      "--permission-mode",
+      "bypassPermissions",
+      "--no-session-persistence",
+      "--model",
+      MODEL,
+    ];
+    if (tools.length > 0) args.push("--tools", tools.join(","));
+
+    const child = spawn("claude", args, {
+      stdio: ["ignore", "pipe", "pipe"],
+      // Strip any API-key style credentials from .env.local before they reach the
+      // child — an ANTHROPIC_API_KEY (even a placeholder) silently overrides the
+      // claude.ai OAuth login and makes `claude` try to auth with it instead.
+      env: stripAnthropicApiKeyEnv(),
+    });
 
     let stdout = "";
     let stderr = "";
@@ -128,25 +123,64 @@ function runClaude(imagePath: string, userText: string | null): Promise<Record<s
   });
 }
 
+function runFoodEstimate(imagePath: string, userText: string | null): Promise<Record<string, unknown>> {
+  const prompt = [
+    FOOD_ESTIMATE_SYSTEM_PROMPT,
+    "",
+    `Read the image at ${imagePath}.`,
+    userText ? `The user described it as: "${userText}".` : "(no description provided)",
+    "",
+    "Respond with a JSON object matching the given schema. Do not include any other text or commentary.",
+  ].join("\n");
+
+  return runClaudeCli(prompt, FOOD_ESTIMATE_JSON_SCHEMA, ["Read"]);
+}
+
+function runExerciseEstimate(inputJson: string): Promise<Record<string, unknown>> {
+  const prompt = [
+    EXERCISE_ESTIMATE_SYSTEM_PROMPT,
+    "",
+    `Activity details (JSON): ${inputJson}`,
+    "",
+    "Respond with a JSON object matching the given schema. Do not include any other text or commentary.",
+  ].join("\n");
+
+  return runClaudeCli(prompt, EXERCISE_ESTIMATE_JSON_SCHEMA, []);
+}
+
+async function processFood(req: ClaimedRequest): Promise<Record<string, unknown>> {
+  const tmpDir = await mkdtemp(join(tmpdir(), "cal-tracker-"));
+  const ext = MEDIA_TYPE_EXT[req.media_type || ""] || "jpg";
+  const imagePath = join(tmpDir, `photo.${ext}`);
+  try {
+    await writeFile(imagePath, Buffer.from(req.image_base64 || "", "base64"));
+    return await runFoodEstimate(imagePath, req.user_text);
+  } finally {
+    await unlink(imagePath).catch(() => {});
+    await rmdir(tmpDir).catch(() => {});
+  }
+}
+
 async function processOne(): Promise<boolean> {
   const req = await claimNextRequest();
   if (!req) return false;
 
-  console.log(`[listener] Processing ${req.id}…`);
-  const tmpDir = await mkdtemp(join(tmpdir(), "cal-tracker-"));
-  const ext = MEDIA_TYPE_EXT[req.media_type] || "jpg";
-  const imagePath = join(tmpDir, `photo.${ext}`);
+  console.log(`[listener] Processing ${req.kind} request ${req.id}…`);
 
   try {
-    await writeFile(imagePath, Buffer.from(req.image_base64, "base64"));
-    const result = await runClaude(imagePath, req.user_text);
+    const result =
+      req.kind === "exercise" ? await runExerciseEstimate(req.input_text || "{}") : await processFood(req);
 
     await sql`
       update estimate_requests
       set status = 'done', result = ${JSON.stringify(result)}::jsonb, completed_at = now()
       where id = ${req.id}
     `;
-    console.log(`[listener] Done: ${req.id} -> ${(result as { food_name?: string }).food_name ?? "?"}`);
+    const label =
+      req.kind === "exercise"
+        ? `${(result as { calories_burned?: number }).calories_burned ?? "?"} cal`
+        : ((result as { food_name?: string }).food_name ?? "?");
+    console.log(`[listener] Done: ${req.id} -> ${label}`);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[listener] Error on ${req.id}:`, message);
@@ -155,9 +189,6 @@ async function processOne(): Promise<boolean> {
       set status = 'error', error = ${message.slice(0, 500)}, completed_at = now()
       where id = ${req.id}
     `;
-  } finally {
-    await unlink(imagePath).catch(() => {});
-    await rmdir(tmpDir).catch(() => {});
   }
 
   return true;

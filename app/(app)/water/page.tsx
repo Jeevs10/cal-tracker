@@ -3,18 +3,34 @@ import { db } from "@/lib/db";
 import { waterLogs } from "@/lib/db/schema";
 import { requireUserId } from "@/lib/auth";
 import { todayISO } from "@/lib/date";
+import { getOrCreateProfile } from "@/lib/profile";
 import { WaterQuickAdd } from "@/components/WaterQuickAdd";
 import { DeleteLogButton } from "@/components/DeleteLogButton";
+
+function isValidAmounts(value: unknown): value is [number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    value.every((v) => typeof v === "number" && Number.isFinite(v) && v > 0)
+  );
+}
 
 export default async function WaterPage() {
   const userId = await requireUserId();
   const date = todayISO();
 
-  const entries = await db
-    .select()
-    .from(waterLogs)
-    .where(and(eq(waterLogs.userId, userId), eq(waterLogs.logDate, date)))
-    .orderBy(desc(waterLogs.loggedAt));
+  const [entries, profile] = await Promise.all([
+    db
+      .select()
+      .from(waterLogs)
+      .where(and(eq(waterLogs.userId, userId), eq(waterLogs.logDate, date)))
+      .orderBy(desc(waterLogs.loggedAt)),
+    getOrCreateProfile(userId),
+  ]);
+
+  const quickAmounts: [number, number] = isValidAmounts(profile?.waterQuickAmounts)
+    ? profile.waterQuickAmounts
+    : [250, 500];
 
   const total = entries.reduce((sum, e) => sum + e.amountMl, 0);
 
@@ -27,7 +43,7 @@ export default async function WaterPage() {
         <p className="font-display text-3xl font-bold text-water">{total} ml</p>
       </div>
 
-      <WaterQuickAdd />
+      <WaterQuickAdd quickAmounts={quickAmounts} />
 
       <div className="mt-6 flex flex-col gap-2">
         {entries.map((entry) => (
