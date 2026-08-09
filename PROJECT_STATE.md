@@ -1,18 +1,21 @@
 # Project State — read this first in a new session
 
-Snapshot as of 2026-08-08. This captures what exists, what's live, and what's mid-flight,
-so a fresh Claude Code session doesn't have to re-derive it from git history. `SETUP.md`
-has generic first-time-setup steps; this file is "what's actually true about *this*
-deployment right now."
+Snapshot as of 2026-08-08 (updated same day after the units/text-estimate/pastel work
+below landed). This captures what exists, what's live, and what's mid-flight, so a fresh
+Claude Code session doesn't have to re-derive it from git history. `SETUP.md` has generic
+first-time-setup steps; this file is "what's actually true about *this* deployment right
+now."
 
 ## What this is
 
 "Sprout" — a personal, single-user, mobile-first calorie/health tracker. Photograph food
-(or, soon, describe it in text) and Claude estimates calories/macros for review before
-saving. Also tracks weight, water, exercise, and goals, wrapped in a gamified layer: an
-XP/level system tied to real logging activity, and a collectible/nameable animal
-companion (currently Corgi/Dino/Rhino) whose habitat biome changes with species. No
-generic AI-app aesthetic — deliberately illustrated/game-like, not a SaaS dashboard.
+or type a description and Claude estimates calories/macros for review before saving.
+Also tracks weight, water, exercise, and goals, wrapped in a gamified layer: an XP/level
+system tied to real logging activity, and a collectible/nameable animal companion
+(currently Corgi/Dino/Rhino) whose habitat biome changes with species. No generic AI-app
+aesthetic — deliberately illustrated/game-like, not a SaaS dashboard. All user-facing
+measurements are US customary (lbs, ft/in, fl oz); the DB and BMR math stay metric
+internally and convert at the UI boundary.
 
 ## It's live
 
@@ -86,9 +89,11 @@ vars) instead of a metered Anthropic API key. This means:
   "Legendary Companion", not fox-themed — that was a deliberate cleanup).
 - **Goals**: `lib/goalCalculator.ts` — Mifflin-St Jeor BMR → activity-adjusted TDEE →
   goal-adjusted calorie/macro/water/exercise targets. One-time survey UI
-  (`components/GoalsSurvey.tsx`) collects weight/height/age/sex/activity/goal-type;
-  weight also gets written to `weight_logs` as a side effect. **This is still all in
-  metric internally (kg/cm)** — see "In-progress work" below.
+  (`components/GoalsSurvey.tsx`) collects weight (lbs)/height (ft+in)/age/sex/activity/
+  goal-type and converts to kg/cm at the API boundary before storage; weight also gets
+  written to `weight_logs` as a side effect. The BMR formula itself and all DB columns
+  stay metric (kg/cm) — only the UI converts, via `lib/units.ts` (`lbsToKg`/`kgToLbs`,
+  `ftInToCm`/`cmToFtIn`, `mlToFlOz`/`flOzToMl`).
 - **Estimate queue**: `estimate_requests` table (`lib/db/schema.ts`) is polymorphic —
   `kind` discriminates `'food'` (photo + optional text, calls
   `lib/anthropic/foodEstimateSchema.ts`) vs `'exercise'` (text-only: activity
@@ -103,55 +108,32 @@ vars) instead of a metered Anthropic API key. This means:
 
 ## Feature inventory (all live and working as of the last deploy)
 
-- Photo-based food logging with editable AI estimate before saving.
+- Photo-based **or text-only-description** food logging with editable AI estimate
+  before saving (`/log/food` has a Photo/Describe mode toggle; when no photo is given,
+  `app/api/food/estimate/route.ts` and the listener's `runFoodEstimateTextOnly` reason
+  from the text description alone).
 - Weight, water, exercise logging; water now has **user-editable quick-add amounts**
-  (`components/WaterQuickAdd.tsx`, `user_profile.water_quick_amounts`).
+  (`components/WaterQuickAdd.tsx`, `user_profile.water_quick_amounts`), displayed/edited
+  in fl oz (stored in ml).
 - Exercise logging has an **AI calorie-burn estimator** (`components/ExerciseLogForm.tsx`)
   — type an activity + duration, get a MET-based estimate personalized to the user's
   survey stats, editable before saving.
 - Calendar history, day-detail view.
-- Goals: one-time survey → computed targets, editable afterward.
+- Goals: one-time survey (weight in lbs, height in ft/in) → computed targets (water
+  target editable in fl oz), editable afterward.
 - Achievements/streaks with confetti celebration on unlock.
 - Companion picker/rename, biome-themed `/today` hero (mascot fills the screen,
   `fill` mode on `CompanionMascot`, not a small icon).
 - PWA basics (manifest, icons, no-op service worker).
 - Mobile file input fixed to offer "Photo Library" not just camera (removed a stray
   `capture="environment"` attribute that was forcing camera-only on mobile browsers).
-
-## In-progress work — NOT YET STARTED (interrupted before any edits)
-
-The user asked for three things in the same message; I had only read
-`lib/units.ts` and `components/WeightLogForm.tsx` for scoping before being asked to
-pause and write this doc instead. **No code changes were made for any of the three.**
-Git working tree is clean. Here's what scoping turned up, to save re-deriving it:
-
-1. **Convert measurements to US units app-wide.** Partially already true: weight
-   *display/input* is already lbs (`lib/units.ts` has `lbsToKg`/`kgToLbs`,
-   `WeightLogForm.tsx` collects lbs and converts to kg only at the API boundary; the
-   weight chart and calendar day-detail also already convert via these helpers — check
-   `app/(app)/weight/page.tsx` and `app/(app)/calendar/[date]/page.tsx`). **Still
-   metric**: height (`GoalsSurvey.tsx` collects cm — needs ft/in input converting to cm
-   for storage/BMR calc), water (ml everywhere — `WaterQuickAdd.tsx`, `/water` page,
-   progress rings on `/today` — needs fl oz conversion). Recommended approach: keep DB
-   storage and `goalCalculator.ts`'s BMR formula in metric (it's the standard
-   Mifflin-St Jeor formula, defined in kg/cm — don't reimplement it in imperial), and
-   convert at the UI boundary only, following the exact pattern `WeightLogForm.tsx`
-   already established for weight. Extend `lib/units.ts` with height (in↔cm) and volume
-   (floz↔ml) converters to match.
-2. **Text-only food description → macro estimate, no photo required.** Currently
-   `/log/food` always requires an image (`app/api/food/estimate/route.ts` requires
-   `imageBase64`/`mediaType`; the listener's food path always writes/reads a temp image
-   file). Needs: make image optional in the API route and listener (mirror how the
-   exercise-estimate path already works text-only — `runExerciseEstimate` in
-   `scripts/estimate-listener.ts` is a good template), add a mode toggle on the
-   `/log/food` page UI (photo vs. describe), and handle the Anthropic `api`-mode call
-   without an image content block when text-only.
-3. **Pastel color scheme.** Current palette is warm/saturated storybook tones (see
-   `app/globals.css` `:root` block — primary orange `#ea7c3c`, forest green `#3f7d51`,
-   water blue `#4fa3d1`, fun pink `#d9668c`, parchment background `#faf3e6`). Needs
-   softer/lighter/less-saturated replacements for all tokens, both light and dark-mode
-   blocks, while keeping text/background contrast pairs legible (WCAG). Not started —
-   no candidate palette chosen yet.
+- **Pastel color palette** (`app/globals.css` `:root` + dark-mode block) — softer/less
+  saturated tokens than the original storybook palette, contrast kept in the same
+  ballpark as before (the app already accepted sub-4.5:1 on bold/large buttons; see git
+  history on `app/globals.css` for the exact hex values and reasoning). The hand-drawn
+  biome scene art (`components/BiomeScene.tsx`, `lib/biomes.ts` sky/ground/decoration
+  colors) was softened to match on a follow-up pass — the mascot PNGs themselves
+  (`public/companions/*.png`) are untouched since those are static images, not CSS/SVG.
 
 ## Known open items (not blocking, but worth doing)
 

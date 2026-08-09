@@ -23,7 +23,7 @@ export function AchievementCelebrationProvider({ children }: { children: React.R
         particleCount: 160,
         spread: 100,
         origin: { y: 0.6 },
-        colors: ["#ea7c3c", "#d9668c", "#4fa3d1", "#3f7d51", "#d99a2b"],
+        colors: ["#e39569", "#dd85a3", "#5fa6c4", "#5f9d6c", "#dcab4c"],
         shapes: [confetti.shapeFromText({ text: "🍃" }), confetti.shapeFromText({ text: "🐾" }), "circle"],
         scalar: 1.1,
       });

@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  /* "Sprout" — warm storybook/pet-companion palette. Parchment, not stark white. */
-  --color-primary: #ea7c3c; /* warm orange accent — primary CTAs */
-  --color-primary-light: #f7ab7c;
+  /* "Sprout" — pastel storybook/pet-companion palette. Soft cream, not stark white. */
+  --color-primary: #e39569; /* pastel terracotta — primary CTAs */
+  --color-primary-light: #f2c19f;
   --color-primary-foreground: #ffffff;
 
-  --color-forest: #3f7d51; /* forest green — growth, garden, level-ups */
+  --color-forest: #5f9d6c; /* pastel sage green — growth, garden, level-ups */
   --color-forest-foreground: #ffffff;
 
-  --color-honey: #d99a2b; /* honey amber — streaks, XP, badges/ribbons */
-  --color-honey-foreground: #4a2f0a;
+  --color-honey: #dcab4c; /* pastel butter gold — streaks, XP, badges/ribbons */
+  --color-honey-foreground: #4a3510;
 
-  --color-water: #4fa3d1; /* sky blue — hydration */
+  --color-water: #5fa6c4; /* pastel sky blue — hydration */
   --color-water-foreground: #ffffff;
 
-  --color-accent: #3f7d51; /* alias of forest, used for exercise/success */
+  --color-accent: #5f9d6c; /* alias of forest, used for exercise/success */
   --color-accent-foreground: #ffffff;
 
-  --color-fun: #d9668c; /* berry pink — celebrations, unlocked badges */
+  --color-fun: #dd85a3; /* pastel rose pink — celebrations, unlocked badges */
   --color-fun-foreground: #ffffff;
 
-  --color-destructive: #c4573f;
+  --color-destructive: #c96958; /* pastel muted red */
   --color-destructive-foreground: #ffffff;
 
-  --color-background: #faf3e6; /* parchment */
-  --color-foreground: #4a3826;
-  --color-card: #fffcf5;
-  --color-card-foreground: #4a3826;
-  --color-muted: #f3e8d3;
-  --color-muted-foreground: #8a7458;
-  --color-border: #e8d5b3;
-  --color-ring: #ea7c3c;
+  --color-background: #fbf4ec; /* soft cream */
+  --color-foreground: #5c4a3d;
+  --color-card: #fffcf8;
+  --color-card-foreground: #5c4a3d;
+  --color-muted: #f5ebe0;
+  --color-muted-foreground: #957f68;
+  --color-border: #ecdec8;
+  --color-ring: #e39569;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: #241c14;
-    --color-foreground: #f3e8d3;
-    --color-card: #322718;
-    --color-card-foreground: #f3e8d3;
-    --color-muted: #3a2e1c;
+    --color-background: #26201a;
+    --color-foreground: #f1e6d4;
+    --color-card: #332818;
+    --color-card-foreground: #f1e6d4;
+    --color-muted: #3c3020;
     --color-muted-foreground: #cbb896;
-    --color-border: #4d3d24;
-    --color-primary-light: #f7ab7c;
+    --color-border: #4f3f28;
+    --color-primary-light: #f2c19f;
   }
 }
 

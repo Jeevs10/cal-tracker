@@ -3,17 +3,27 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ACTIVITY_LEVELS, GOAL_TYPES, type ActivityLevel, type GoalType, type Sex } from "@/lib/goalCalculator";
+import { lbsToKg, ftInToCm } from "@/lib/units";
 
 type SurveyValues = {
-  weightKg: string;
-  heightCm: string;
+  weightLbs: string;
+  heightFt: string;
+  heightIn: string;
   age: string;
   sex: Sex | "";
   activityLevel: ActivityLevel | "";
   goalType: GoalType | "";
 };
 
-const EMPTY: SurveyValues = { weightKg: "", heightCm: "", age: "", sex: "", activityLevel: "", goalType: "" };
+const EMPTY: SurveyValues = {
+  weightLbs: "",
+  heightFt: "",
+  heightIn: "",
+  age: "",
+  sex: "",
+  activityLevel: "",
+  goalType: "",
+};
 
 export function GoalsSurvey({ onDone }: { onDone: () => void }) {
   const router = useRouter();
@@ -21,7 +31,14 @@ export function GoalsSurvey({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const complete = values.weightKg && values.heightCm && values.age && values.sex && values.activityLevel && values.goalType;
+  const complete =
+    values.weightLbs &&
+    values.heightFt &&
+    values.heightIn !== "" &&
+    values.age &&
+    values.sex &&
+    values.activityLevel &&
+    values.goalType;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,8 +50,8 @@ export function GoalsSurvey({ onDone }: { onDone: () => void }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          weightKg: Number(values.weightKg),
-          heightCm: Number(values.heightCm),
+          weightKg: lbsToKg(Number(values.weightLbs)),
+          heightCm: ftInToCm(Number(values.heightFt), Number(values.heightIn)),
           age: Number(values.age),
           sex: values.sex,
           activityLevel: values.activityLevel,
@@ -63,26 +80,36 @@ export function GoalsSurvey({ onDone }: { onDone: () => void }) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-bold text-foreground">Current weight (kg)</span>
+          <span className="text-sm font-bold text-foreground">Current weight (lbs)</span>
           <input
             type="number"
             inputMode="decimal"
-            value={values.weightKg}
-            onChange={(e) => setValues((v) => ({ ...v, weightKg: e.target.value }))}
-            placeholder="e.g. 70"
+            value={values.weightLbs}
+            onChange={(e) => setValues((v) => ({ ...v, weightLbs: e.target.value }))}
+            placeholder="e.g. 155"
             className="clay-input px-4 py-3 text-base"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-bold text-foreground">Height (cm)</span>
-          <input
-            type="number"
-            inputMode="decimal"
-            value={values.heightCm}
-            onChange={(e) => setValues((v) => ({ ...v, heightCm: e.target.value }))}
-            placeholder="e.g. 170"
-            className="clay-input px-4 py-3 text-base"
-          />
+          <span className="text-sm font-bold text-foreground">Height</span>
+          <div className="flex gap-2">
+            <input
+              type="number"
+              inputMode="numeric"
+              value={values.heightFt}
+              onChange={(e) => setValues((v) => ({ ...v, heightFt: e.target.value }))}
+              placeholder="ft"
+              className="clay-input w-full px-4 py-3 text-base"
+            />
+            <input
+              type="number"
+              inputMode="numeric"
+              value={values.heightIn}
+              onChange={(e) => setValues((v) => ({ ...v, heightIn: e.target.value }))}
+              placeholder="in"
+              className="clay-input w-full px-4 py-3 text-base"
+            />
+          </div>
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-bold text-foreground">Age</span>

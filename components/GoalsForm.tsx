@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { flOzToMl } from "@/lib/units";
 
 type GoalsValues = {
   calorieTarget: string;
   proteinTargetG: string;
   carbsTargetG: string;
   fatTargetG: string;
-  waterTargetMl: string;
+  waterTargetFlOz: string;
   exerciseMinutesTarget: string;
 };
 
@@ -46,7 +47,7 @@ export function GoalsForm({ initial }: { initial: GoalsValues }) {
           proteinTargetG: values.proteinTargetG ? Number(values.proteinTargetG) : undefined,
           carbsTargetG: values.carbsTargetG ? Number(values.carbsTargetG) : undefined,
           fatTargetG: values.fatTargetG ? Number(values.fatTargetG) : undefined,
-          waterTargetMl: values.waterTargetMl ? Number(values.waterTargetMl) : undefined,
+          waterTargetMl: values.waterTargetFlOz ? Math.round(flOzToMl(Number(values.waterTargetFlOz))) : undefined,
           exerciseMinutesTarget: values.exerciseMinutesTarget ? Number(values.exerciseMinutesTarget) : undefined,
         }),
       });
@@ -67,7 +68,7 @@ export function GoalsForm({ initial }: { initial: GoalsValues }) {
         {field("carbsTargetG", "Carbs (g)")}
         {field("fatTargetG", "Fat (g)")}
       </div>
-      {field("waterTargetMl", "Daily water target (ml)", "e.g. 2000")}
+      {field("waterTargetFlOz", "Daily water target (fl oz)", "e.g. 68")}
       {field("exerciseMinutesTarget", "Daily exercise target (min)", "e.g. 30")}
 
       <button

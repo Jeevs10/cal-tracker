@@ -5,7 +5,7 @@ import { foodLogs, waterLogs, exerciseLogs, weightLogs } from "@/lib/db/schema";
 import { requireUserId } from "@/lib/auth";
 import { getSignedPhotoUrls } from "@/lib/supabase/photos";
 import { formatDateLong } from "@/lib/date";
-import { kgToLbs } from "@/lib/units";
+import { kgToLbs, mlToFlOz } from "@/lib/units";
 import { FoodEntryCard } from "@/components/FoodEntryCard";
 
 export default async function CalendarDayPage({
@@ -45,7 +45,7 @@ export default async function CalendarDayPage({
       <div className="mb-6 grid grid-cols-3 gap-3 text-center">
         <div className="clay-card p-3">
           <p className="text-xs font-bold text-muted-foreground">💧 Water</p>
-          <p className="font-bold text-water">{totalWaterMl} ml</p>
+          <p className="font-bold text-water">{mlToFlOz(totalWaterMl).toFixed(1)} fl oz</p>
         </div>
         <div className="clay-card p-3">
           <p className="text-xs font-bold text-muted-foreground">🏃 Exercise</p>

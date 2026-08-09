@@ -11,9 +11,9 @@ export const ACTIVITY_LEVELS: { value: ActivityLevel; label: string; hint: strin
 ];
 
 export const GOAL_TYPES: { value: GoalType; label: string; hint: string }[] = [
-  { value: "lose", label: "Lose weight", hint: "~0.5kg/week deficit" },
+  { value: "lose", label: "Lose weight", hint: "~1 lb/week deficit" },
   { value: "maintain", label: "Maintain weight", hint: "Stay at current weight" },
-  { value: "gain", label: "Gain weight", hint: "~0.25kg/week surplus" },
+  { value: "gain", label: "Gain weight", hint: "~0.5 lb/week surplus" },
 ];
 
 const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {

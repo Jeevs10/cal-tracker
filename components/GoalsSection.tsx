@@ -9,7 +9,7 @@ type GoalsValues = {
   proteinTargetG: string;
   carbsTargetG: string;
   fatTargetG: string;
-  waterTargetMl: string;
+  waterTargetFlOz: string;
   exerciseMinutesTarget: string;
 };
 

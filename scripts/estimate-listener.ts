@@ -136,6 +136,18 @@ function runFoodEstimate(imagePath: string, userText: string | null): Promise<Re
   return runClaudeCli(prompt, FOOD_ESTIMATE_JSON_SCHEMA, ["Read"]);
 }
 
+function runFoodEstimateTextOnly(userText: string): Promise<Record<string, unknown>> {
+  const prompt = [
+    FOOD_ESTIMATE_SYSTEM_PROMPT,
+    "",
+    `No photo was provided. The user described their food as: "${userText}".`,
+    "",
+    "Respond with a JSON object matching the given schema. Do not include any other text or commentary.",
+  ].join("\n");
+
+  return runClaudeCli(prompt, FOOD_ESTIMATE_JSON_SCHEMA, []);
+}
+
 function runExerciseEstimate(inputJson: string): Promise<Record<string, unknown>> {
   const prompt = [
     EXERCISE_ESTIMATE_SYSTEM_PROMPT,
@@ -149,11 +161,15 @@ function runExerciseEstimate(inputJson: string): Promise<Record<string, unknown>
 }
 
 async function processFood(req: ClaimedRequest): Promise<Record<string, unknown>> {
+  if (!req.image_base64) {
+    return await runFoodEstimateTextOnly(req.user_text || "");
+  }
+
   const tmpDir = await mkdtemp(join(tmpdir(), "cal-tracker-"));
   const ext = MEDIA_TYPE_EXT[req.media_type || ""] || "jpg";
   const imagePath = join(tmpDir, `photo.${ext}`);
   try {
-    await writeFile(imagePath, Buffer.from(req.image_base64 || "", "base64"));
+    await writeFile(imagePath, Buffer.from(req.image_base64, "base64"));
     return await runFoodEstimate(imagePath, req.user_text);
   } finally {
     await unlink(imagePath).catch(() => {});

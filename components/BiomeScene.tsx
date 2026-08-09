@@ -26,11 +26,11 @@ const PETAL_OFFSETS: [number, number][] = [
 function Flower({ x, y, color }: { x: number; y: number; color: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <line x1="0" y1="0" x2="0" y2="14" stroke="#5c8a4a" strokeWidth="2" />
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#7a9d6c" strokeWidth="2" />
       {PETAL_OFFSETS.map(([px, py], i) => (
         <circle key={i} cx={px} cy={py} r="3.4" fill={color} />
       ))}
-      <circle cx="0" cy="0" r="2.4" fill="#ffe9a8" />
+      <circle cx="0" cy="0" r="2.4" fill="#f5e6b8" />
     </g>
   );
 }
@@ -39,7 +39,7 @@ function Reed({ x, y }: { x: number; y: number }) {
   return (
     <path
       d={`M ${x} ${y} Q ${x + 4} ${y - 20} ${x - 2} ${y - 36}`}
-      stroke="#3f7d51"
+      stroke="#6b9d76"
       strokeWidth="2.5"
       fill="none"
       strokeLinecap="round"
@@ -50,9 +50,9 @@ function Reed({ x, y }: { x: number; y: number }) {
 function Fence({ x, y, count }: { x: number; y: number; count: number }) {
   return (
     <g>
-      <line x1={x} y1={y - 4} x2={x + count * 16} y2={y - 4} stroke="#d8c39a" strokeWidth="3" />
+      <line x1={x} y1={y - 4} x2={x + count * 16} y2={y - 4} stroke="#e0d0ae" strokeWidth="3" />
       {Array.from({ length: count }).map((_, i) => (
-        <rect key={i} x={x + i * 16} y={y - 22} width="8" height="26" rx="2" fill="#e8d6ae" stroke="#c9b283" strokeWidth="1.5" />
+        <rect key={i} x={x + i * 16} y={y - 22} width="8" height="26" rx="2" fill="#ecdfc2" stroke="#d4bf95" strokeWidth="1.5" />
       ))}
     </g>
   );
@@ -61,9 +61,9 @@ function Fence({ x, y, count }: { x: number; y: number; count: number }) {
 function AcaciaTree({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <rect x="-3" y="-6" width="6" height="34" fill="#6b4a2f" />
-      <ellipse cx="0" cy="-18" rx="34" ry="10" fill="#8a9e4f" />
-      <ellipse cx="-14" cy="-10" rx="18" ry="7" fill="#7c9046" />
+      <rect x="-3" y="-6" width="6" height="34" fill="#8a6b4f" />
+      <ellipse cx="0" cy="-18" rx="34" ry="10" fill="#a3af73" />
+      <ellipse cx="-14" cy="-10" rx="18" ry="7" fill="#94a468" />
     </g>
   );
 }
@@ -75,7 +75,7 @@ function Fern({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
         <path
           key={i}
           d="M 0 0 Q 6 -22 2 -46"
-          stroke="#3a7d3a"
+          stroke="#6b9d6b"
           strokeWidth="4"
           fill="none"
           strokeLinecap="round"
@@ -90,9 +90,9 @@ function Fern({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
 function Volcano({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <polygon points="0,-46 -38,4 38,4" fill="#7a6a56" />
-      <polygon points="0,-46 -14,-30 14,-30" fill="#d9683f" />
-      <circle cx="0" cy="-50" r="8" fill="#ffb37a" opacity="0.7" />
+      <polygon points="0,-46 -38,4 38,4" fill="#95876f" />
+      <polygon points="0,-46 -14,-30 14,-30" fill="#e59470" />
+      <circle cx="0" cy="-50" r="8" fill="#f5c9a0" opacity="0.7" />
     </g>
   );
 }
@@ -115,9 +115,9 @@ function decorations(species: CompanionSpecies) {
           <circle cx="345" cy="32" r="20" fill="#fff3d1" opacity="0.85" />
           <Fence x={20} y={128} count={7} />
           <Fence x={270} y={128} count={7} />
-          <Bush x={230} y={142} scale={0.8} color="#6fac4f" />
-          <Flower x={60} y={155} color="#f2789a" />
-          <Flower x={200} y={158} color="#ffd166" />
+          <Bush x={230} y={142} scale={0.8} color="#8bbd7a" />
+          <Flower x={60} y={155} color="#e8a0b8" />
+          <Flower x={200} y={158} color="#f0cf85" />
         </>
       );
     case "rhino":

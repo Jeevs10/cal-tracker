@@ -4,6 +4,7 @@ import { waterLogs } from "@/lib/db/schema";
 import { requireUserId } from "@/lib/auth";
 import { todayISO } from "@/lib/date";
 import { getOrCreateProfile } from "@/lib/profile";
+import { mlToFlOz } from "@/lib/units";
 import { WaterQuickAdd } from "@/components/WaterQuickAdd";
 import { DeleteLogButton } from "@/components/DeleteLogButton";
 
@@ -30,7 +31,7 @@ export default async function WaterPage() {
 
   const quickAmounts: [number, number] = isValidAmounts(profile?.waterQuickAmounts)
     ? profile.waterQuickAmounts
-    : [250, 500];
+    : [237, 473]; // ~8 fl oz / 16 fl oz
 
   const total = entries.reduce((sum, e) => sum + e.amountMl, 0);
 
@@ -40,7 +41,7 @@ export default async function WaterPage() {
 
       <div className="clay-card mb-4 p-5">
         <p className="text-sm font-bold text-muted-foreground">Today</p>
-        <p className="font-display text-3xl font-bold text-water">{total} ml</p>
+        <p className="font-display text-3xl font-bold text-water">{mlToFlOz(total).toFixed(1)} fl oz</p>
       </div>
 
       <WaterQuickAdd quickAmounts={quickAmounts} />
@@ -48,7 +49,7 @@ export default async function WaterPage() {
       <div className="mt-6 flex flex-col gap-2">
         {entries.map((entry) => (
           <div key={entry.id} className="clay-card flex items-center justify-between p-3">
-            <span className="font-bold text-foreground">{entry.amountMl} ml</span>
+            <span className="font-bold text-foreground">{mlToFlOz(entry.amountMl).toFixed(1)} fl oz</span>
             <DeleteLogButton endpoint="/api/water" id={entry.id} />
           </div>
         ))}

@@ -15,9 +15,9 @@ export const foodEstimateSchema = z.object({
 
 export type FoodEstimate = z.infer<typeof foodEstimateSchema>;
 
-export const FOOD_ESTIMATE_SYSTEM_PROMPT = `You are a nutrition-estimation assistant. Given a photo of food and an optional description, estimate its calories, serving size, and macronutrients.
+export const FOOD_ESTIMATE_SYSTEM_PROMPT = `You are a nutrition-estimation assistant. Given a photo of food and an optional description, or a text-only description when no photo is available, estimate its calories, serving size, and macronutrients.
 
-Use visual portion cues (plate size, utensils, packaging) and any text the user provided. Always fill in every required field with your best estimate — never leave calories or macros blank, since this is a draft the user will review and correct. Set confidence honestly: "high" for clearly identifiable, standard-portion foods; "low" for ambiguous photos, mixed dishes, or unusual portions. Note any assumptions about preparation or ingredients in "notes".`;
+When a photo is provided, use visual portion cues (plate size, utensils, packaging) and any text the user provided. When there is no photo, reason carefully from the text description alone — assume a typical/standard preparation and portion size for the described food unless the user specifies otherwise. Always fill in every required field with your best estimate — never leave calories or macros blank, since this is a draft the user will review and correct. Set confidence honestly: "high" for clearly identifiable, standard-portion foods; "low" for ambiguous photos, vague descriptions, mixed dishes, or unusual portions. Note any assumptions about preparation or ingredients in "notes".`;
 
 /**
  * Plain JSON Schema mirror of `foodEstimateSchema` above, for the `claude --json-schema`

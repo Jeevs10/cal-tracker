@@ -4,8 +4,8 @@
   "description": "Feed, hydrate, and exercise your companion by tracking what you eat",
   "start_url": "/today",
   "display": "standalone",
-  "background_color": "#faf3e6",
-  "theme_color": "#ea7c3c",
+  "background_color": "#fbf4ec",
+  "theme_color": "#e39569",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },

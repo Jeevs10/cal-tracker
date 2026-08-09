@@ -2,6 +2,7 @@ import { requireUserId } from "@/lib/auth";
 import { getActiveGoal } from "@/lib/goals";
 import { getOrCreateProfile } from "@/lib/profile";
 import { todayISO } from "@/lib/date";
+import { mlToFlOz } from "@/lib/units";
 import { GoalsSection } from "@/components/GoalsSection";
 
 export default async function GoalsPage() {
@@ -21,7 +22,7 @@ export default async function GoalsPage() {
           proteinTargetG: goal?.proteinTargetG ? String(Math.round(Number(goal.proteinTargetG))) : "",
           carbsTargetG: goal?.carbsTargetG ? String(Math.round(Number(goal.carbsTargetG))) : "",
           fatTargetG: goal?.fatTargetG ? String(Math.round(Number(goal.fatTargetG))) : "",
-          waterTargetMl: goal?.waterTargetMl ? String(goal.waterTargetMl) : "",
+          waterTargetFlOz: goal?.waterTargetMl ? String(Math.round(mlToFlOz(goal.waterTargetMl))) : "",
           exerciseMinutesTarget: goal?.exerciseMinutesTarget ? String(goal.exerciseMinutesTarget) : "",
         }}
       />

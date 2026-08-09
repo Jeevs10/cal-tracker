@@ -26,17 +26,25 @@ export async function POST(request: NextRequest) {
     userText?: string;
   };
 
-  if (!imageBase64 || !mediaType) {
-    return NextResponse.json({ error: "imageBase64 and mediaType are required" }, { status: 400 });
+  const hasImage = !!imageBase64 && !!mediaType;
+  const trimmedText = userText?.trim() || "";
+
+  if (!hasImage && !trimmedText) {
+    return NextResponse.json({ error: "Provide a photo or a text description" }, { status: 400 });
   }
-  if (!ALLOWED_MEDIA_TYPES.includes(mediaType as (typeof ALLOWED_MEDIA_TYPES)[number])) {
+  if (hasImage && !ALLOWED_MEDIA_TYPES.includes(mediaType as (typeof ALLOWED_MEDIA_TYPES)[number])) {
     return NextResponse.json({ error: `Unsupported mediaType: ${mediaType}` }, { status: 400 });
   }
 
   if (ESTIMATION_BACKEND === "listener") {
     const [inserted] = await db
       .insert(estimateRequests)
-      .values({ userId, imageBase64, mediaType, userText: userText?.trim() || null })
+      .values({
+        userId,
+        imageBase64: hasImage ? imageBase64 : null,
+        mediaType: hasImage ? mediaType : null,
+        userText: trimmedText || null,
+      })
       .returning({ id: estimateRequests.id });
 
     return NextResponse.json({ requestId: inserted.id });
@@ -51,13 +59,15 @@ export async function POST(request: NextRequest) {
       messages: [
         {
           role: "user",
-          content: [
-            {
-              type: "image",
-              source: { type: "base64", media_type: mediaType as "image/jpeg", data: imageBase64 },
-            },
-            { type: "text", text: userText?.trim() || "(no description provided)" },
-          ],
+          content: hasImage
+            ? [
+                {
+                  type: "image",
+                  source: { type: "base64", media_type: mediaType as "image/jpeg", data: imageBase64! },
+                },
+                { type: "text", text: trimmedText || "(no description provided)" },
+              ]
+            : [{ type: "text", text: trimmedText }],
         },
       ],
     });

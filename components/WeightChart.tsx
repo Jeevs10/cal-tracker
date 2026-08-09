@@ -17,14 +17,14 @@ export function WeightChart({ data }: { data: { date: string; lbs: number }[] })
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <XAxis
             dataKey="date"
-            tick={{ fontSize: 11, fill: "#8a7458" }}
+            tick={{ fontSize: 11, fill: "#957f68" }}
             tickFormatter={(d: string) => d.slice(5)}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             domain={["dataMin - 2", "dataMax + 2"]}
-            tick={{ fontSize: 11, fill: "#8a7458" }}
+            tick={{ fontSize: 11, fill: "#957f68" }}
             axisLine={false}
             tickLine={false}
             width={32}
@@ -33,7 +33,7 @@ export function WeightChart({ data }: { data: { date: string; lbs: number }[] })
             formatter={(value) => [`${Number(value).toFixed(1)} lbs`, "Weight"]}
             labelFormatter={(d) => String(d)}
           />
-          <Line type="monotone" dataKey="lbs" stroke="#ea7c3c" strokeWidth={3} dot={{ r: 4, fill: "#ea7c3c" }} />
+          <Line type="monotone" dataKey="lbs" stroke="#e39569" strokeWidth={3} dot={{ r: 4, fill: "#e39569" }} />
         </LineChart>
       </ResponsiveContainer>
     </div>

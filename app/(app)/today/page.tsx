@@ -7,6 +7,7 @@ import { getLevelInfo, moodFromTodayActivity } from "@/lib/gamification";
 import { getOrCreateProfile } from "@/lib/profile";
 import { getSignedPhotoUrls } from "@/lib/supabase/photos";
 import { todayISO, formatDateLong } from "@/lib/date";
+import { mlToFlOz } from "@/lib/units";
 import { SignOutButton } from "@/components/SignOutButton";
 import { FoodEntryCard } from "@/components/FoodEntryCard";
 import { ProgressRing } from "@/components/ProgressRing";
@@ -100,7 +101,7 @@ export default async function TodayPage() {
               </Link>
               <Link href="/water" className="clay-btn flex flex-col items-center gap-0.5 rounded-2xl bg-card/90 py-3 text-center backdrop-blur-sm">
                 <span className="text-xl">💧</span>
-                <span className="text-[11px] font-bold text-water">{totalWaterMl}ml</span>
+                <span className="text-[11px] font-bold text-water">{Math.round(mlToFlOz(totalWaterMl))} fl oz</span>
               </Link>
               <Link href="/exercise" className="clay-btn flex flex-col items-center gap-0.5 rounded-2xl bg-card/90 py-3 text-center backdrop-blur-sm">
                 <span className="text-xl">🎾</span>
@@ -140,10 +141,10 @@ export default async function TodayPage() {
           color="var(--color-primary)"
         />
         <ProgressRing
-          value={totalWaterMl}
-          target={goal?.waterTargetMl ?? 0}
-          label="Water (ml)"
-          sublabel={goal?.waterTargetMl ? `/ ${goal.waterTargetMl}` : undefined}
+          value={Math.round(mlToFlOz(totalWaterMl))}
+          target={goal?.waterTargetMl ? Math.round(mlToFlOz(goal.waterTargetMl)) : 0}
+          label="Water (fl oz)"
+          sublabel={goal?.waterTargetMl ? `/ ${Math.round(mlToFlOz(goal.waterTargetMl))}` : undefined}
           color="var(--color-water)"
         />
         <ProgressRing

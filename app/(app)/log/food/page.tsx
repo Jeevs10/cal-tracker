@@ -25,12 +25,14 @@ type EditFormInput = z.input<typeof editSchema>;
 type EditForm = z.output<typeof editSchema>;
 
 type Stage = "capture" | "estimating" | "review" | "saving";
+type Mode = "photo" | "describe";
 
 export default function LogFoodPage() {
   const router = useRouter();
   const celebrate = useCelebrate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [mode, setMode] = useState<Mode>("photo");
   const [stage, setStage] = useState<Stage>("capture");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
@@ -62,7 +64,8 @@ export default function LogFoodPage() {
   }
 
   async function handleEstimate() {
-    if (!imageBase64 || !mediaType) return;
+    if (mode === "photo" && (!imageBase64 || !mediaType)) return;
+    if (mode === "describe" && !userText.trim()) return;
     setStage("estimating");
     setError(null);
 
@@ -121,7 +124,7 @@ export default function LogFoodPage() {
         return;
       }
       if (data.status === "processing") {
-        setEstimatingNote("Claude Code is analyzing your photo…");
+        setEstimatingNote(mode === "photo" ? "Claude Code is analyzing your photo…" : "Claude Code is estimating your meal…");
       }
     }
 
@@ -209,58 +212,97 @@ export default function LogFoodPage() {
 
       {(stage === "capture" || stage === "estimating") && (
         <div className="flex flex-col gap-4">
-          {previewUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={previewUrl}
-              alt="Selected food"
-              className="w-full rounded-3xl border-2 border-border object-cover"
-              style={{ maxHeight: 320 }}
-            />
-          ) : (
+          <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="clay-card flex h-56 flex-col items-center justify-center gap-2 border-dashed text-muted-foreground"
+              onClick={() => setMode("photo")}
+              className={`clay-btn flex-1 py-2 text-sm font-bold ${
+                mode === "photo" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              }`}
             >
-              <span className="animate-float text-5xl">📷</span>
-              <span className="text-sm font-bold">Take or choose a photo</span>
+              📸 Photo
             </button>
-          )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          {previewUrl && (
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="text-sm font-bold text-muted-foreground underline"
+              onClick={() => setMode("describe")}
+              className={`clay-btn flex-1 py-2 text-sm font-bold ${
+                mode === "describe" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              }`}
             >
-              Choose a different photo
+              ✏️ Describe
             </button>
-          )}
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="userText" className="text-sm font-bold text-foreground">
-              Name or description (optional)
-            </label>
-            <input
-              id="userText"
-              type="text"
-              value={userText}
-              onChange={(e) => setUserText(e.target.value)}
-              placeholder="e.g. grilled chicken salad"
-              className="clay-input px-4 py-3 text-base"
-            />
           </div>
+
+          {mode === "photo" ? (
+            <>
+              {previewUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewUrl}
+                  alt="Selected food"
+                  className="w-full rounded-3xl border-2 border-border object-cover"
+                  style={{ maxHeight: 320 }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="clay-card flex h-56 flex-col items-center justify-center gap-2 border-dashed text-muted-foreground"
+                >
+                  <span className="animate-float text-5xl">📷</span>
+                  <span className="text-sm font-bold">Take or choose a photo</span>
+                </button>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              {previewUrl && (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-sm font-bold text-muted-foreground underline"
+                >
+                  Choose a different photo
+                </button>
+              )}
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="userText" className="text-sm font-bold text-foreground">
+                  Name or description (optional)
+                </label>
+                <input
+                  id="userText"
+                  type="text"
+                  value={userText}
+                  onChange={(e) => setUserText(e.target.value)}
+                  placeholder="e.g. grilled chicken salad"
+                  className="clay-input px-4 py-3 text-base"
+                />
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <label htmlFor="userText" className="text-sm font-bold text-foreground">
+                Describe what you ate
+              </label>
+              <textarea
+                id="userText"
+                value={userText}
+                onChange={(e) => setUserText(e.target.value)}
+                placeholder="e.g. 2 scrambled eggs, a slice of whole wheat toast with butter, and a medium banana"
+                rows={4}
+                className="clay-input px-4 py-3 text-base"
+              />
+            </div>
+          )}
 
           <button
             type="button"
-            disabled={!imageBase64 || stage === "estimating"}
+            disabled={(mode === "photo" ? !imageBase64 : !userText.trim()) || stage === "estimating"}
             onClick={handleEstimate}
             className="clay-btn bg-primary px-4 py-3 text-base font-bold text-primary-foreground disabled:opacity-50"
           >
@@ -324,7 +366,7 @@ export default function LogFoodPage() {
               onClick={reset_}
               className="clay-btn flex-1 bg-muted px-4 py-3 text-base font-bold text-foreground"
             >
-              Retake
+              {mode === "photo" ? "Retake" : "Start over"}
             </button>
             <button
               type="submit"

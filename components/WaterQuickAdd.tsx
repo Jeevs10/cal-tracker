@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { todayISO } from "@/lib/date";
+import { mlToFlOz, flOzToMl } from "@/lib/units";
 import { useCelebrate } from "@/components/AchievementCelebration";
 
 export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number] }) {
@@ -11,7 +12,11 @@ export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number]
   const [custom, setCustom] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<[string, string]>([String(quickAmounts[0]), String(quickAmounts[1])]);
+  const flOzAmounts: [number, number] = [
+    Math.round(mlToFlOz(quickAmounts[0])),
+    Math.round(mlToFlOz(quickAmounts[1])),
+  ];
+  const [draft, setDraft] = useState<[string, string]>([String(flOzAmounts[0]), String(flOzAmounts[1])]);
   const [savingAmounts, setSavingAmounts] = useState(false);
 
   async function add(amountMl: number) {
@@ -35,14 +40,18 @@ export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number]
   }
 
   async function saveAmounts() {
-    const parsed: [number, number] = [Number(draft[0]), Number(draft[1])];
-    if (parsed.some((a) => !Number.isFinite(a) || a <= 0)) return;
+    const parsedFlOz: [number, number] = [Number(draft[0]), Number(draft[1])];
+    if (parsedFlOz.some((a) => !Number.isFinite(a) || a <= 0)) return;
+    const parsedMl: [number, number] = [
+      Math.round(flOzToMl(parsedFlOz[0])),
+      Math.round(flOzToMl(parsedFlOz[1])),
+    ];
     setSavingAmounts(true);
     try {
       const res = await fetch("/api/water/quick-amounts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amounts: parsed }),
+        body: JSON.stringify({ amounts: parsedMl }),
       });
       if (res.ok) {
         setEditing(false);
@@ -57,7 +66,7 @@ export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number]
     <div className="clay-card flex flex-col gap-3 p-4">
       {editing ? (
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-bold text-muted-foreground">Set your two quick-add amounts (ml)</p>
+          <p className="text-xs font-bold text-muted-foreground">Set your two quick-add amounts (fl oz)</p>
           <div className="flex gap-2">
             {([0, 1] as const).map((i) => (
               <input
@@ -75,7 +84,7 @@ export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number]
             <button
               onClick={() => {
                 setEditing(false);
-                setDraft([String(quickAmounts[0]), String(quickAmounts[1])]);
+                setDraft([String(flOzAmounts[0]), String(flOzAmounts[1])]);
               }}
               className="clay-btn flex-1 bg-muted py-2 text-sm font-bold text-foreground"
             >
@@ -93,14 +102,14 @@ export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number]
       ) : (
         <>
           <div className="flex gap-3">
-            {quickAmounts.map((amount) => (
+            {quickAmounts.map((amountMl, i) => (
               <button
-                key={amount}
-                onClick={() => add(amount)}
+                key={amountMl}
+                onClick={() => add(amountMl)}
                 disabled={busy}
                 className="clay-btn flex-1 bg-water py-4 text-base font-bold text-water-foreground disabled:opacity-50"
               >
-                💧 +{amount} ml
+                💧 +{flOzAmounts[i]} fl oz
               </button>
             ))}
           </div>
@@ -117,11 +126,11 @@ export function WaterQuickAdd({ quickAmounts }: { quickAmounts: [number, number]
           type="number"
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
-          placeholder="Custom amount (ml)"
+          placeholder="Custom amount (fl oz)"
           className="clay-input flex-1 px-4 py-2 text-sm"
         />
         <button
-          onClick={() => add(Number(custom))}
+          onClick={() => add(flOzToMl(Number(custom)))}
           disabled={busy || !custom}
           className="clay-btn bg-muted px-4 py-2 text-sm font-bold text-foreground disabled:opacity-50"
         >
